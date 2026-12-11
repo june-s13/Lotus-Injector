@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="resources/lotus.png" alt="LotusHat" width="120" />
+<img src="resources/lotus.png?v=2" alt="LotusHat" width="120" />
 
 # LotusHat
 
