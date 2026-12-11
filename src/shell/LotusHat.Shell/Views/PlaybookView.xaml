@@ -1,0 +1,73 @@
+<UserControl x:Class="LotusHat.Shell.Views.PlaybookView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Orientation="Horizontal">
+            <Button Content="Load playbook…" Click="OnLoad" />
+            <Button Content="Run" Command="{Binding RunCommand}" Margin="8,0,0,0" />
+            <Button Content="Export report…" Click="OnExport" Margin="8,0,0,0"
+                    IsEnabled="{Binding HasResults}" />
+        </StackPanel>
+
+        <TextBlock Grid.Row="1" Text="{Binding Summary}" TextWrapping="Wrap" Margin="2,14,0,0"
+                   Foreground="{StaticResource TextBrush}" />
+
+        <Grid Grid.Row="2" Margin="0,16,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="220" />
+                <ColumnDefinition Width="180" />
+                <ColumnDefinition Width="150" />
+                <ColumnDefinition Width="90" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="STEP" Foreground="{StaticResource MutedBrush}" FontSize="11"
+                       FontWeight="SemiBold" />
+            <TextBlock Grid.Column="1" Text="TARGET" Foreground="{StaticResource MutedBrush}"
+                       FontSize="11" FontWeight="SemiBold" />
+            <TextBlock Grid.Column="2" Text="METHOD" Foreground="{StaticResource MutedBrush}"
+                       FontSize="11" FontWeight="SemiBold" />
+            <TextBlock Grid.Column="3" Text="RESULT" Foreground="{StaticResource MutedBrush}"
+                       FontSize="11" FontWeight="SemiBold" />
+            <TextBlock Grid.Column="4" Text="DETAIL" Foreground="{StaticResource MutedBrush}"
+                       FontSize="11" FontWeight="SemiBold" />
+        </Grid>
+
+        <Border Grid.Row="3" Background="{StaticResource PanelBrush}" CornerRadius="8" Padding="6">
+            <ListBox ItemsSource="{Binding Steps}">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="214" />
+                                <ColumnDefinition Width="180" />
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="90" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Grid.Column="1" Text="{Binding Target}"
+                                       Foreground="{StaticResource MutedBrush}" />
+                            <TextBlock Grid.Column="2" Text="{Binding Method}" FontFamily="Consolas"
+                                       Foreground="{StaticResource MutedBrush}" />
+                            <TextBlock Grid.Column="3" Text="{Binding Status}" />
+                            <TextBlock Grid.Column="4" Text="{Binding Detail}"
+                                       TextTrimming="CharacterEllipsis"
+                                       Foreground="{StaticResource MutedBrush}" />
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Border>
+
+        <TextBlock Grid.Row="4" Text="{Binding Status}" Margin="2,10,0,0"
+                   Foreground="{StaticResource MutedBrush}" />
+    </Grid>
+</UserControl>

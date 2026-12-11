@@ -1,0 +1,38 @@
+#include "resource.h"
+#include <windows.h>
+
+// Application icon (generated from the original Lotus logo).
+IDI_LOTUS ICON "lotus.ico"
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION 2, 0, 0, 0
+PRODUCTVERSION 2, 0, 0, 0
+FILEFLAGSMASK 0x3fL
+#ifdef _DEBUG
+FILEFLAGS 0x1L
+#else
+FILEFLAGS 0x0L
+#endif
+FILEOS 0x40004L
+FILETYPE 0x1L
+FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "CompanyName", "june-s13"
+            VALUE "FileDescription", "Lotus Injector - DLL injection framework for authorized security research"
+            VALUE "FileVersion", "2.0.0.0"
+            VALUE "InternalName", "lotus_gui"
+            VALUE "LegalCopyright", "Copyright (C) 2024-2026 june-s13. MIT License."
+            VALUE "OriginalFilename", "LotusInjector.exe"
+            VALUE "ProductName", "Lotus Injector"
+            VALUE "ProductVersion", "2.0.0.0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END

@@ -1,0 +1,152 @@
+<UserControl x:Class="LotusHat.Shell.Views.InjectorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="16">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="320" />
+            <ColumnDefinition Width="16" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- ================= Target column ================= -->
+        <Grid Grid.Column="0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <TextBlock Text="TARGET PROCESS" Foreground="{StaticResource MutedBrush}"
+                       FontSize="11" FontWeight="SemiBold" Margin="2,0,0,8" />
+
+            <Grid Grid.Row="1" Margin="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBox Text="{Binding Filter, UpdateSourceTrigger=PropertyChanged}"
+                         ToolTip="Filter by name or PID" />
+                <Button Grid.Column="1" Content="Refresh" Command="{Binding RefreshCommand}"
+                        Margin="8,0,0,0" />
+            </Grid>
+
+            <Border Grid.Row="2" Background="{StaticResource PanelBrush}" CornerRadius="8"
+                    Padding="6">
+                <ListBox ItemsSource="{Binding Processes}"
+                         SelectedItem="{Binding SelectedProcess}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="56" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="42" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding Pid}"
+                                           Foreground="{StaticResource MutedBrush}" />
+                                <TextBlock Grid.Column="1" Text="{Binding Name}"
+                                           TextTrimming="CharacterEllipsis" />
+                                <TextBlock Grid.Column="2" Text="{Binding Arch}"
+                                           Foreground="{StaticResource MutedBrush}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Border>
+        </Grid>
+
+        <!-- ================= Payload / method column ================= -->
+        <Grid Grid.Column="2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="Lotus Injector" FontSize="18" FontWeight="SemiBold"
+                           Foreground="{StaticResource AccentBrush}" />
+                <TextBlock Text="  ·  one module of LotusHat" VerticalAlignment="Bottom"
+                           Margin="2,0,0,2" Foreground="{StaticResource MutedBrush}" />
+            </StackPanel>
+            <TextBlock Grid.Row="0" HorizontalAlignment="Right" Text="{Binding EngineBanner}"
+                       Foreground="{StaticResource MutedBrush}" FontSize="11"
+                       VerticalAlignment="Center" />
+
+            <!-- Payload -->
+            <StackPanel Grid.Row="1" Margin="0,16,0,0">
+                <TextBlock Text="PAYLOAD DLL" Foreground="{StaticResource MutedBrush}"
+                           FontSize="11" FontWeight="SemiBold" Margin="2,0,0,6" />
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBox Text="{Binding DllPath, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="Path to the DLL to inject" />
+                    <Button Grid.Column="1" Content="Browse…" Click="OnBrowse"
+                            Margin="8,0,0,0" />
+                </Grid>
+            </StackPanel>
+
+            <!-- Method -->
+            <StackPanel Grid.Row="2" Margin="0,16,0,0">
+                <TextBlock Text="INJECTION METHOD" Foreground="{StaticResource MutedBrush}"
+                           FontSize="11" FontWeight="SemiBold" Margin="2,0,0,6" />
+                <ComboBox ItemsSource="{Binding Methods}" SelectedItem="{Binding SelectedMethod}"
+                          DisplayMemberPath="Name" />
+                <TextBlock Text="{Binding SelectedMethodSummary}" TextWrapping="Wrap"
+                           Foreground="{StaticResource MutedBrush}" Margin="2,6,0,0" />
+            </StackPanel>
+
+            <!-- Options -->
+            <StackPanel Grid.Row="3" Margin="0,14,0,0">
+                <CheckBox Content="Call DllMain (DLL_PROCESS_ATTACH)"
+                          IsChecked="{Binding CallEntryPoint}" />
+                <CheckBox Content="Erase PE headers after mapping (manual map / reflective)"
+                          IsChecked="{Binding EraseHeaders}" />
+            </StackPanel>
+
+            <!-- Timeout -->
+            <StackPanel Grid.Row="4" Orientation="Horizontal" Margin="0,8,0,0">
+                <TextBlock Text="Timeout" VerticalAlignment="Center"
+                           Foreground="{StaticResource MutedBrush}" Width="70" />
+                <Slider Minimum="1000" Maximum="30000" Width="240" VerticalAlignment="Center"
+                        Value="{Binding TimeoutMs}" TickFrequency="1000" IsSnapToTickEnabled="True" />
+                <TextBlock Text="{Binding TimeoutMs, StringFormat={}{0} ms}"
+                           VerticalAlignment="Center" Margin="10,0,0,0" />
+            </StackPanel>
+
+            <!-- Inject -->
+            <Button Grid.Row="5" Content="Inject" Command="{Binding InjectCommand}"
+                    HorizontalAlignment="Left" Margin="0,16,0,0" Padding="40,10"
+                    Background="{StaticResource AccentMutedBrush}" FontWeight="SemiBold" />
+
+            <!-- Status + warnings -->
+            <StackPanel Grid.Row="6" Margin="0,10,0,0">
+                <TextBlock Text="{Binding ArchWarning}" Foreground="{StaticResource Accent2Brush}"
+                           TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Status}" Foreground="{StaticResource TextBrush}"
+                           TextWrapping="Wrap" Margin="0,2,0,0" />
+            </StackPanel>
+
+            <!-- Activity log -->
+            <Border Grid.Row="7" Background="{StaticResource PanelBrush}" CornerRadius="8"
+                    Padding="6" Margin="0,12,0,0">
+                <ListBox ItemsSource="{Binding Log}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding}" TextWrapping="Wrap" FontFamily="Consolas"
+                                       FontSize="12" />
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

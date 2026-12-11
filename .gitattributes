@@ -1,2 +1,16 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Normalise line endings across platforms.
+* text=auto eol=lf
+
+# Windows-native files keep CRLF.
+*.rc        text eol=crlf
+*.sln       text eol=crlf
+*.vcxproj   text eol=crlf
+
+# Binary assets.
+*.png       binary
+*.ico       binary
+*.dll       binary
+*.exe       binary
+
+# GitHub language stats: don't count vendored/third-party dirs.
+vcpkg_installed/** linguist-vendored

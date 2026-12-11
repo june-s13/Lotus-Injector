@@ -1,0 +1,4 @@
+LIBRARY LotusDemoPayload
+EXPORTS
+    ReflectiveLoader
+    LotusHookProc

@@ -1,0 +1,100 @@
+<UserControl x:Class="LotusHat.Shell.Views.ProcessExplorerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="16">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="360" />
+            <ColumnDefinition Width="16" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Processes -->
+        <Grid Grid.Column="0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <TextBlock Text="PROCESSES" Foreground="{StaticResource MutedBrush}" FontSize="11"
+                       FontWeight="SemiBold" Margin="2,0,0,8" />
+            <Grid Grid.Row="1" Margin="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBox Text="{Binding Filter, UpdateSourceTrigger=PropertyChanged}"
+                         ToolTip="Filter by name or PID" />
+                <Button Grid.Column="1" Content="Refresh" Command="{Binding RefreshCommand}"
+                        Margin="8,0,0,0" />
+            </Grid>
+            <Border Grid.Row="2" Background="{StaticResource PanelBrush}" CornerRadius="8"
+                    Padding="6">
+                <ListBox ItemsSource="{Binding Processes}" SelectedItem="{Binding SelectedProcess}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="56" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="42" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding Pid}"
+                                           Foreground="{StaticResource MutedBrush}" />
+                                <TextBlock Grid.Column="1" Text="{Binding Name}"
+                                           TextTrimming="CharacterEllipsis" />
+                                <TextBlock Grid.Column="2" Text="{Binding Arch}"
+                                           Foreground="{StaticResource MutedBrush}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Border>
+        </Grid>
+
+        <!-- Modules -->
+        <Grid Grid.Column="2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="LOADED MODULES" Foreground="{StaticResource MutedBrush}"
+                           FontSize="11" FontWeight="SemiBold" Margin="2,0,0,8"
+                           VerticalAlignment="Center" />
+                <Button Grid.Column="1" Content="Eject selected module"
+                        Command="{Binding EjectCommand}" Margin="0,0,0,8" />
+            </Grid>
+            <Border Grid.Row="1" Background="{StaticResource PanelBrush}" CornerRadius="8"
+                    Padding="6">
+                <ListBox ItemsSource="{Binding Modules}" SelectedItem="{Binding SelectedModule}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="240" />
+                                    <ColumnDefinition Width="140" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Grid.Column="1"
+                                           Text="{Binding BaseAddress, StringFormat=0x{0:X}}"
+                                           FontFamily="Consolas"
+                                           Foreground="{StaticResource MutedBrush}" />
+                                <TextBlock Grid.Column="2" Text="{Binding Path}"
+                                           TextTrimming="CharacterEllipsis"
+                                           Foreground="{StaticResource MutedBrush}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Border>
+            <TextBlock Grid.Row="2" Text="{Binding Status}" Margin="2,10,0,0"
+                       Foreground="{StaticResource MutedBrush}" />
+        </Grid>
+    </Grid>
+</UserControl>

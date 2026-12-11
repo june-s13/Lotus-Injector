@@ -1,0 +1,32 @@
+# Lotus Injector — formatting style (based on LLVM, tuned for readability).
+---
+Language: Cpp
+BasedOnStyle: LLVM
+Standard: c++20
+ColumnLimit: 100
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+AccessModifierOffset: -4
+AlignAfterOpenBracket: Align
+AlignConsecutiveAssignments: false
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortIfStatementsOnASingleLine: Never
+AlwaysBreakTemplateDeclarations: Yes
+BinPackArguments: false
+BinPackParameters: false
+BreakBeforeBraces: Attach
+FixNamespaceComments: true
+IncludeBlocks: Regroup
+IndentCaseLabels: true
+NamespaceIndentation: None
+PointerAlignment: Left
+SortIncludes: CaseInsensitive
+SpaceAfterCStyleCast: true
+IncludeCategories:
+  - Regex: '^"lotus/'
+    Priority: 1
+  - Regex: '^<(windows|tlhelp32|psapi|winternl|tchar)\.h>'
+    Priority: 3
+  - Regex: '^<'
+    Priority: 2
