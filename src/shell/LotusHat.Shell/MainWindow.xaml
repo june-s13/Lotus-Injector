@@ -1,0 +1,61 @@
+<Window x:Class="LotusHat.Shell.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:LotusHat.Shell.ViewModels"
+        Title="{Binding Title}" Height="760" Width="1200"
+        MinHeight="560" MinWidth="900"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgBrush}"
+        Icon="Assets/lotus.ico"
+        FontFamily="Segoe UI">
+
+    <Window.DataContext>
+        <vm:MainViewModel />
+    </Window.DataContext>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="260" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- ===== Navigation rail ===== -->
+        <Border Background="{StaticResource PanelBrush}">
+            <DockPanel Margin="14,18,14,14">
+                <StackPanel DockPanel.Dock="Top">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="✿" FontSize="22" Foreground="{StaticResource Accent2Brush}"
+                                   VerticalAlignment="Center" />
+                        <TextBlock Text="LotusHat" FontSize="20" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextBrush}" Margin="8,0,0,0"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                    <TextBlock Text="Authorized offensive-security toolkit"
+                               Foreground="{StaticResource MutedBrush}" FontSize="11"
+                               Margin="2,4,0,0" TextWrapping="Wrap" />
+                    <Border Height="1" Background="{StaticResource BorderBrush}" Margin="0,16" />
+                </StackPanel>
+
+                <TextBlock DockPanel.Dock="Bottom" Foreground="{StaticResource MutedBrush}"
+                           FontSize="10" TextWrapping="Wrap"
+                           Text="Use only on systems you own or are authorized to test." />
+
+                <ListBox ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Glyph}" FontSize="15" Width="26"
+                                           Foreground="{StaticResource AccentBrush}" />
+                                <TextBlock Text="{Binding Title}" FontSize="14"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
+
+        <!-- ===== Active module ===== -->
+        <ContentControl Grid.Column="1" Content="{Binding SelectedPage.ViewModel}" />
+    </Grid>
+</Window>

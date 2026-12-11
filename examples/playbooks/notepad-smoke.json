@@ -1,0 +1,18 @@
+{
+  "name": "Notepad smoke test",
+  "description": "Inject the benign demo payload into Notepad via two methods to confirm the engine works end-to-end on an authorized host. Launch notepad.exe first, then Run.",
+  "steps": [
+    {
+      "name": "Classic LoadLibrary",
+      "process": "notepad.exe",
+      "dll": "lotus_demo.dll",
+      "method": "create-remote-thread"
+    },
+    {
+      "name": "Manual map (no module entry)",
+      "process": "notepad.exe",
+      "dll": "lotus_demo.dll",
+      "method": "manual-map"
+    }
+  ]
+}

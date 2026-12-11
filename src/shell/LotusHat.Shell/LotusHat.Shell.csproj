@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    LotusHat C# (WPF) shell. Drives the native engine through LotusHatCore.dll
+    (P/Invoke). No NuGet dependencies — just the .NET 8 SDK + WPF — so the build
+    stays simple. Must be x64 (or x86) to match the native DLL it loads.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>LotusHat</AssemblyName>
+    <RootNamespace>LotusHat.Shell</RootNamespace>
+    <Version>2.0.0</Version>
+    <Platforms>x64;x86</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\lotus.ico</ApplicationIcon>
+    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\lotus.ico" />
+  </ItemGroup>
+
+  <!--
+    Copy the native engine DLLs next to the shell so it runs from the IDE.
+    Override NativeBinDir on the command line to point at your CMake output,
+    e.g. -p:NativeBinDir=C:\src\LotusHat\build\x64\bin\Release
+  -->
+  <PropertyGroup>
+    <NativeBinDir Condition="'$(NativeBinDir)' == ''">$(MSBuildProjectDirectory)\..\..\..\build\x64\bin\$(Configuration)</NativeBinDir>
+  </PropertyGroup>
+
+  <Target Name="CopyNativeEngine" AfterTargets="Build"
+          Condition="Exists('$(NativeBinDir)\LotusHatCore.dll')">
+    <ItemGroup>
+      <_NativeDlls Include="$(NativeBinDir)\LotusHatCore.dll" />
+      <_NativeDlls Include="$(NativeBinDir)\lotus_demo.dll" Condition="Exists('$(NativeBinDir)\lotus_demo.dll')" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_NativeDlls)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+    <Message Importance="high" Text="LotusHat: copied native engine from $(NativeBinDir)" />
+  </Target>
+
+  <Target Name="WarnMissingNative" AfterTargets="Build"
+          Condition="!Exists('$(NativeBinDir)\LotusHatCore.dll')">
+    <Warning Text="LotusHatCore.dll not found in '$(NativeBinDir)'. Build the native engine (CMake) first, or set -p:NativeBinDir=... The shell will not inject until the DLL is beside it." />
+  </Target>
+
+</Project>

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
+  "name": "lotus-injector",
+  "version": "2.0.0",
+  "description": "A modern DLL injection framework for authorized security research.",
+  "homepage": "https://github.com/june-s13/Lotus-Injector",
+  "license": "MIT",
+  "supports": "windows",
+  "dependencies": [
+    "nlohmann-json",
+    "spdlog",
+    "cli11",
+    "gtest",
+    {
+      "name": "imgui",
+      "features": [
+        "dx11-binding",
+        "win32-binding",
+        "docking-experimental"
+      ]
+    }
+  ]
+}

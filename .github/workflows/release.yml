@@ -1,0 +1,103 @@
+name: Release
+
+# Builds the full LotusHat stack on a Windows runner and attaches an installer
+# to a GitHub Release. Tag a version to publish:
+#
+#   git tag v2.0.0
+#   git push origin v2.0.0
+#
+# A manual run (workflow_dispatch) builds and uploads the installer as a run
+# artifact without creating a Release.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up MSVC (x64)
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: amd64
+
+      - name: Install Ninja
+        uses: seanmiddleditch/gha-setup-ninja@v5
+
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Set up vcpkg
+        uses: lukka/run-vcpkg@v11
+        with:
+          vcpkgGitCommitId: "a7b6122f6b6504d16d96117336a0562693579933"
+
+      - name: Cache vcpkg
+        uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/vcpkg/installed
+          key: vcpkg-x64-${{ hashFiles('vcpkg.json') }}
+
+      - name: Build native engine (x64)
+        run: |
+          cmake --preset x64
+          cmake --build --preset x64-release
+        env:
+          VCPKG_ROOT: ${{ github.workspace }}/vcpkg
+
+      - name: Publish C# shell (self-contained, single file)
+        run: >
+          dotnet publish src/shell/LotusHat.Shell/LotusHat.Shell.csproj
+          -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true
+          -p:NativeBinDir=${{ github.workspace }}\build\x64\bin\Release
+
+      - name: Stage files for the installer
+        shell: pwsh
+        run: |
+          $stage = "build/stage"
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          $publish = "src/shell/LotusHat.Shell/bin/Release/net8.0-windows/win-x64/publish"
+          Copy-Item "$publish/LotusHat.exe" $stage
+          Copy-Item "build/x64/bin/Release/LotusHatCore.dll" $stage
+          Copy-Item "build/x64/bin/Release/lotus_demo.dll" $stage -ErrorAction SilentlyContinue
+
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          $ref = "${{ github.ref_name }}"
+          $ver = if ($ref -match '^v(\d.*)$') { $Matches[1] } else { "2.0.0" }
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          & $iscc "/DSourceDir=$(Resolve-Path build/stage)" "/DAppVersion=$ver" installer/lotushat.iss
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LotusHat-Setup
+          path: installer/dist/LotusHat-Setup.exe
+          if-no-files-found: error
+
+      - name: Attach installer to the release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: installer/dist/LotusHat-Setup.exe
+          generate_release_notes: true
+          body: |
+            LotusHat ${{ github.ref_name }} — a modular Windows offensive-security toolkit.
+
+            **Authorized use only** — see SECURITY.md. The installer is unsigned, so
+            Windows SmartScreen may warn on first run (More info → Run anyway), or
+            build from source. Requires 64-bit Windows.
